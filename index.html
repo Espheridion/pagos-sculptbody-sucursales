@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCULPT BODY - Pagos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: white;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(220, 38, 38, 0.1);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <main id="app" class="flex-1 flex flex-col items-center max-w-md mx-auto w-full px-6 py-10">
+        <!-- El contenido se genera dinámicamente con JavaScript -->
+    </main>
+
+    <footer class="py-8 text-center">
+        <div class="text-[10px] text-zinc-600 font-medium tracking-[0.3em] uppercase">
+            © 2024 SCULPT BODY CLÍNICA ESTÉTICA
+        </div>
+    </footer>
+
+    <script>
+        // DATOS DE LAS SUCURSALES
+        const BRANCHES = [
+            {
+                id: 'las-condes',
+                name: 'Sucursal Las Condes',
+                legalName: 'Sociedad Profesional Centro Medico Y Est.',
+                rut: '77.450.552-0',
+                bank: 'Santander',
+                accountType: 'Cuenta Corriente',
+                accountNumber: '0-000-9569976-6',
+                email: 'contacto@sculptbody.cl'
+            },
+            {
+                id: 'hendaya',
+                name: 'Sucursal Hendaya',
+                legalName: 'Sociedad Centro Medico Y Estetico Ltda.',
+                rut: '76.374.546-5',
+                bank: 'Santander',
+                accountType: 'Cuenta Corriente',
+                accountNumber: '0-000-7006248-8',
+                email: 'contactoelgolf@sculptbody.cl'
+            },
+            {
+                id: 'paseo-vial',
+                name: 'Sucursal Paseo Vial (San Miguel)',
+                legalName: 'Clinica de Salud Integral Paseo Vial Lim.',
+                rut: '77.769.371-9',
+                bank: 'Santander',
+                accountType: 'Cuenta Corriente',
+                accountNumber: '0-000-9584888-5',
+                email: 'contactosm@sculptbody.cl'
+            },
+            {
+                id: 'antofagasta',
+                name: 'Sucursal Antofagasta',
+                legalName: 'Sociedad de Profesionales Salud Y Bienes',
+                rut: '78.047.019-4',
+                bank: 'Santander',
+                accountType: 'Cuenta Corriente',
+                accountNumber: '0-000-9749524-6',
+                email: 'contactoantofagasta@sculptbody.cl'
+            },
+            {
+                id: 'la-dehesa',
+                name: 'Sucursal La Dehesa',
+                legalName: 'Sociedad de Profesionales Salud Y Bienes',
+                rut: '78.079.815-7',
+                bank: 'Santander',
+                accountType: 'Cuenta Corriente',
+                accountNumber: '0-000-9834632-5',
+                email: 'contactoladehesa@sculptbody.cl'
+            }
+        ];
+
+        // ESTADO DE LA APLICACIÓN
+        let currentState = {
+            view: 'home', // 'home', 'branches', 'details'
+            selectedBranch: null
+        };
+
+        const appContainer = document.getElementById('app');
+
+        // FUNCIÓN PARA COPIAR AL PORTAPAPELES
+        async function copyToClipboard(text, buttonId) {
+            try {
+                await navigator.clipboard.writeText(text);
+                const btn = document.getElementById(buttonId);
+                const originalContent = btn.innerHTML;
+                
+                btn.classList.remove('bg-zinc-800');
+                btn.classList.add('bg-green-600');
+                btn.innerHTML = `<span class="text-[10px] font-bold text-white uppercase tracking-wider">¡Copiado!</span>`;
+                
+                setTimeout(() => {
+                    btn.classList.remove('bg-green-600');
+                    btn.classList.add('bg-zinc-800');
+                    btn.innerHTML = originalContent;
+                }, 2000);
+            } catch (err) {
+                console.error('Error al copiar:', err);
+            }
+        }
+
+        // COMPONENTES DE UI
+        function Logo() {
+            return `
+                <div class="flex flex-col items-center mb-8">
+                    <div class="text-3xl font-black tracking-tighter text-white uppercase italic">
+                        SCULPT <span class="text-red-600">BODY</span>
+                    </div>
+                    <div class="h-1 w-12 bg-red-600 mt-1"></div>
+                </div>
+            `;
+        }
+
+        // RENDERIZADO DE VISTAS
+        function render() {
+            appContainer.innerHTML = '';
+            
+            if (currentState.view === 'home') {
+                appContainer.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center text-center fade-in">
+                        ${Logo()}
+                        <h2 class="text-2xl font-light mb-4">Bienvenidos a su clínica de estética avanzada</h2>
+                        <p class="text-zinc-400 mb-10 leading-relaxed text-sm">
+                            Gestione sus pagos de forma rápida y segura. Seleccione su sucursal para obtener los datos de transferencia.
+                        </p>
+                        <button onclick="navigate('branches')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-full transition-all duration-300 transform active:scale-95 shadow-lg shadow-red-900/20">
+                            REALIZAR PAGO
+                        </button>
+                    </div>
+                `;
+            } 
+            
+            else if (currentState.view === 'branches') {
+                let branchesHtml = BRANCHES.map(branch => `
+                    <button onclick="selectBranch('${branch.id}')" class="w-full flex items-center justify-between bg-zinc-900 border border-zinc-800 p-5 rounded-2xl hover:bg-zinc-800 transition-all duration-200 group text-left">
+                        <div class="flex flex-col">
+                            <span class="text-lg font-bold group-hover:text-red-500 transition-colors">${branch.name}</span>
+                            <span class="text-xs text-zinc-500 uppercase tracking-widest mt-1">Santander · Chile</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-red-600">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </button>
+                `).join('');
+
+                appContainer.innerHTML = `
+                    <div class="w-full flex-1 fade-in">
+                        <button onclick="navigate('home')" class="mb-4 text-zinc-500 flex items-center text-sm font-semibold tracking-wide hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            VOLVER
+                        </button>
+                        <h1 class="text-xl font-bold text-white tracking-tight text-center mb-8">Seleccione su Sucursal</h1>
+                        <div class="space-y-4">
+                            ${branchesHtml}
+                        </div>
+                    </div>
+                `;
+            } 
+            
+            else if (currentState.view === 'details' && currentState.selectedBranch) {
+                const b = currentState.selectedBranch;
+                const rows = [
+                    { label: 'Nombre / Razón Social', value: b.legalName },
+                    { label: 'RUT', value: b.rut },
+                    { label: 'Banco', value: b.bank },
+                    { label: 'Tipo de Cuenta', value: b.accountType },
+                    { label: 'N° de Cuenta', value: b.accountNumber },
+                    { label: 'Email', value: b.email }
+                ];
+
+                let rowsHtml = rows.map((row, index) => `
+                    <div class="flex flex-col space-y-1 py-3 border-b border-zinc-100 last:border-0">
+                        <span class="text-xs font-semibold text-zinc-400 uppercase tracking-widest">${row.label}</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-base font-medium text-zinc-900 break-all pr-2">${row.value}</span>
+                            <button id="copy-btn-${index}" onclick="copyToClipboard('${row.value}', 'copy-btn-${index}')" class="flex-shrink-0 bg-zinc-800 p-2 rounded-lg transition-all duration-300 hover:bg-red-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="white" class="w-4 h-4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                appContainer.innerHTML = `
+                    <div class="w-full flex-1 fade-in">
+                        <button onclick="navigate('branches')" class="mb-4 text-zinc-500 flex items-center text-sm font-semibold tracking-wide hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            VOLVER
+                        </button>
+                        
+                        <h1 class="text-xl font-bold text-white tracking-tight text-center mb-8">${b.name}</h1>
+
+                        <div class="bg-white rounded-[2.5rem] p-8 text-black shadow-2xl relative overflow-hidden card-shadow">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                                <div class="text-6xl font-black italic">SB</div>
+                            </div>
+
+                            <div class="mb-6">
+                                <p class="text-xs text-zinc-500 font-bold mb-1 uppercase tracking-tighter">Instrucciones:</p>
+                                <p class="text-sm leading-tight text-zinc-800 font-semibold">
+                                    Selecciona tu sucursal, copia los datos y pégalos en tu App del Banco.
+                                </p>
+                            </div>
+
+                            <div class="space-y-1">
+                                ${rowsHtml}
+                            </div>
+
+                            <div class="mt-8 pt-6 border-t border-zinc-100 flex items-center justify-center">
+                                <div class="flex items-center space-x-2 bg-red-50 text-red-600 px-4 py-2 rounded-full">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest">PAGO SEGURO</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="mt-10 text-center text-zinc-500 text-[10px] font-bold uppercase tracking-[0.3em] opacity-60">
+                            Esculpiendo tu mejor versión
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        // NAVEGACIÓN
+        window.navigate = function(view) {
+            currentState.view = view;
+            if (view !== 'details') currentState.selectedBranch = null;
+            render();
+            window.scrollTo(0, 0);
+        };
+
+        window.selectBranch = function(branchId) {
+            currentState.selectedBranch = BRANCHES.find(b => b.id === branchId);
+            currentState.view = 'details';
+            render();
+            window.scrollTo(0, 0);
+        };
+
+        // INICIALIZACIÓN
+        render();
+    </script>
+</body>
+</html>
